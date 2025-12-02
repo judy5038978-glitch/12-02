@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <title>小恐龍遊戲</title>
+  <style>
+    body {
+      margin: 0;
+      background: #f7f7f7;
+      font-family: sans-serif;
+      overflow: hidden;
+    }
+    #game {
+      position: relative;
+      width: 800px;
+      height: 200px;
+      margin: 50px auto;
+      background: #fff;
+      border: 2px solid #333;
+      overflow: hidden;
+    }
+    #dino {
+      position: absolute;
+      bottom: 0;
+      left: 50px;
+      width: 60px;   /* 調整圖片大小 */
+      height: 60px;
+    }
+    #dino img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .obstacle {
+      position: absolute;
+      bottom: 0;
+      width: 30px;
+      height: 50px;
+      background: #e74c3c;
+    }
+    #score {
+      text-align: center;
+      font-size: 24px;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div id="game">
+    <div id="dino">
+      <img src="cat.png" alt="恐龍圖片">
+    </div>
+  </div>
+  <div id="score">分數: 0</div>
+
+  <script>
+    const dino = document.getElementById("dino");
+    const game = document.getElementById("game");
+    const scoreDisplay = document.getElementById("score");
+
+    let isJumping = false;
+    let score = 0;
+    let gameOver = false;
+
+    // 跳躍功能
+    function jump() {
+      if (isJumping) return;
+      isJumping = true;
+      let position = 0;
+      const upInterval = setInterval(() => {
+        if (position >= 100) {
+          clearInterval(upInterval);
+          const downInterval = setInterval(() => {
+            if (position <= 0) {
+              clearInterval(downInterval);
+              isJumping = false;
+            }
+            position -= 5;
+            dino.style.bottom = position + "px";
+          }, 20);
+        }
+        position += 5;
+        dino.style.bottom = position + "px";
+      }, 20);
+    }
+
+    // 生成障礙物
+    function createObstacle() {
+      if (gameOver) return;
+      const obstacle = document.createElement("div");
+      obstacle.classList.add("obstacle");
+      let obstaclePosition = 800;
+      obstacle.style.left = obstaclePosition + "px";
+      game.appendChild(obstacle);
+
+      const moveInterval = setInterval(() => {
+        if (gameOver) {
+          clearInterval(moveInterval);
+          return;
+        }
+        obstaclePosition -= 5;
+        obstacle.style.left = obstaclePosition + "px";
+
+        // 碰撞檢測
+        let dinoBottom = parseInt(window.getComputedStyle(dino).bottom);
+        if (obstaclePosition > 50 && obstaclePosition < 90 && dinoBottom < 40) {
+          clearInterval(moveInterval);
+          gameOver = true;
+          alert("遊戲結束！分數: " + score);
+        }
+
+        if (obstaclePosition < -30) {
+          clearInterval(moveInterval);
+          game.removeChild(obstacle);
+          score++;
+          scoreDisplay.textContent = "分數: " + score;
+        }
+      }, 20);
+
+      // 隨機生成下一個障礙物
+      setTimeout(createObstacle, Math.random() * 2000 + 1000);
+    }
+
+    // 開始遊戲
+    createObstacle();
+
+    // 按鍵控制
+    document.addEventListener("keydown", event => {
+      if (event.code === "Space") {
+        jump();
+      }
+    });
+  </script>
+</body>
+</html>
